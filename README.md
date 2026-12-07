@@ -1,65 +1,71 @@
-# Sahulat – Data Cleaning Project
+# Sahulat Data Intelligence
 
-## Project Overview
-Sahulat is a proposed Pakistani super app designed to provide everyday services such as home services, health appointments, bill payments, and tutoring.
+An interactive Streamlit application for exploring Sahulat's booking, customer, and payment data. The project preserves the original data-cleaning assignment deliverables: source and cleaned CSVs, a repeatable cleaning workflow, before/after quality reporting, and the booking status, area, and price visualizations.
 
-This project focuses on cleaning and preparing Sahulat's messy datasets using Python and Pandas.
+## Application
 
-## Project Track
-**Data Cleaning Track – Artificial Intelligence & Data Science**
+The dashboard includes:
+
+- **Dashboard Overview** — filtered booking, customer, and payment KPIs; booking status, booking trend, and top-area charts.
+- **Dataset Overview** — dimensions, schema, types, per-column unique counts, numeric summaries, previews, and CSV download.
+- **Data Quality** — missing cells, exact duplicates, empty columns, and source-versus-cleaned comparisons.
+- **Cleaning Results** — applied rules and reproducible before/after counts.
+- **Statistical Insights** — distributions for real numeric and categorical fields, including booking price statistics and IQR outliers.
+
+The sidebar provides booking area, status, and date filters. **Refresh cleaned datasets** reruns the same pipeline used by the command-line scripts. Original `*_messy.csv` source files are read only.
 
 ## Datasets
-The project uses three synthetic datasets:
 
-- `bookings_messy.csv`
-- `customers_messy.csv`
-- `payments_messy.csv`
+| Dataset | Source columns | Source records |
+| --- | ---: | ---: |
+| Bookings | 10 | 8,133 |
+| Customers | 9 | 1,225 |
+| Payments | 6 | 5,088 |
 
-## Data Cleaning Steps
-The following cleaning and data preparation tasks were performed:
+These counts describe the current files. Dataset contents are loaded from the CSVs rather than embedded as dashboard constants.
 
-1. Identifying and removing duplicate records.
-2. Handling missing values.
-3. Standardizing inconsistent text values.
-4. Checking and cleaning area names.
-5. Checking date formats.
-6. Cleaning and validating price values.
-7. Detecting outliers using the IQR method.
+## Cleaning approach
 
-## Data Analysis and Visualization
-Three visualizations were created:
+- Remove exact duplicate rows before applying transformations, then remove any additional exact duplicates created by normalization.
+- Normalize area spelling and whitespace consistently.
+- Consolidate case and spacing variants of known booking statuses into their existing labels.
+- Parse the source ISO dates with month-first behavior, preserving time-of-day where it exists and avoiding day/month swaps.
+- Convert booking prices to numeric, treat negative or invalid prices as missing, and impute them with the valid median.
+- Convert payment amounts to numeric PKR values.
+- Mark missing customer emails as `Not provided`; never copy another person's email into a record.
+- Retain valid high booking prices. The dashboard flags IQR outliers for analysis without silently deleting them.
 
-1. Booking Status Distribution
-2. Top 10 Areas by Number of Bookings
-3. Booking Price Distribution
+## Run locally
 
-### Key Insights
-- Completed bookings are the most common, with 4,036 records.
-- Korangi has the highest booking activity, with 799 bookings.
-- The median booking price is 3,490 PKR, while the mean is 16,950.93 PKR, indicating extreme price values.
+Python 3.10 or later is recommended.
 
-## Technologies Used
-- Python 3
-- Pandas
-- NumPy
-- Matplotlib
-- Jupyter Notebook / Google Colab
+```powershell
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
-## Project Deliverables
-- Python Notebook containing data cleaning and analysis.
-- Three data visualizations with insights.
-- Cleaned CSV files.
-- Before-and-after cleaning summary.
+To regenerate cleaned CSV files without opening the dashboard:
 
-## Purpose
-The purpose of this project is to improve data quality and reliability so Sahulat can better understand booking patterns, customer information, service demand, and pricing.
+```powershell
+python prepare_dashboard_data.py
+```
 
-## AI Tools Disclosure
-AI assistance was used for guidance, debugging, code explanations, and documentation.
+The equivalent full cleaning report is available with:
 
-## Author
-Saba Fatima
+```powershell
+python data_cleaning.py
+```
 
-**Project:** FemHack 2026 × Sahulat  
-**Track:** AI & Data Science  
-**Batch:** 16
+Both commands write only `bookings_cleaned.csv`, `customers_cleaned.csv`, and `payments_cleaned.csv` in the project directory.
+
+## Project files
+
+- `app.py` — Streamlit dashboard and interactive visualizations.
+- `data_cleaning.py` — reusable cleaning functions and command-line report.
+- `prepare_dashboard_data.py` — small data-refresh entry point used by the dashboard workflow.
+- `*_messy.csv` — original source data.
+- `*_cleaned.csv` — generated, dashboard-ready data.
+
+## Author and project
+
+Saba Fatima · FemHack 2026 × Sahulat · AI & Data Science track · Batch 16

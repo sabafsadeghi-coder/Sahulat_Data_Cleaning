@@ -1,4 +1,3 @@
-pandas
-numpy
-plotly
-streamlit
+pandas>=2.0
+plotly>=5.18
+streamlit>=1.48
